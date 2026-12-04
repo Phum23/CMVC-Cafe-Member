@@ -348,12 +348,12 @@
     fill.style.width = (inCycle / GOAL * 100) + '%';
     bar.appendChild(fill); top.appendChild(bar);
         top.appendChild(el('div', 'l-hint', c.stamps >= GOAL
-      ? (c.freeUsed ? 'แต้มครบแล้ว · เก็บไว้แลกในรอบเดือนถัดไป' : 'ครบแล้ว! แจ้งพนักงานเพื่อรับเครื่องดื่มฟรี')
+      ? (c.locked ? 'แต้มครบแล้ว · รอถึงวันแลกฟรีของคุณ' : c.freeUsed ? 'แต้มครบแล้ว · เก็บไว้แลกในรอบเดือนถัดไป' : 'ครบแล้ว! แจ้งพนักงานเพื่อรับเครื่องดื่มฟรี')
       : 'อีก ' + (GOAL - inCycle) + ' แก้ว รับฟรี 1 แก้ว'));
     wrap.appendChild(top);
 
     const freeCount = Math.floor(c.stamps / GOAL);
-    if (freeCount > 0 && !c.freeUsed) wrap.appendChild(el('div', 'l-ribbon', '🎉 คุณมีสิทธิ์รับเครื่องดื่มฟรี ' + freeCount + ' แก้ว'));
+    if (freeCount > 0 && !c.freeUsed && !c.locked) wrap.appendChild(el('div', 'l-ribbon', '🎉 คุณมีสิทธิ์รับเครื่องดื่มฟรี ' + freeCount + ' แก้ว'));
 
     // ช่องแสตมป์
     const grid = el('div', 'l-stamps');
@@ -368,13 +368,14 @@
     wrap.appendChild(grid);
 
     // ช่องรางวัล
-    const ready = c.stamps >= GOAL && !c.freeUsed;
+    const ready = c.stamps >= GOAL && !c.freeUsed && !c.locked;
     const reward = el('div', 'l-reward' + (ready ? ' on' : ''));
     reward.appendChild(el('div', 'ico', '🎁'));
     const rt = el('div');
     rt.appendChild(el('b', null, 'แก้วที่ ' + (GOAL + 1) + ' ฟรี'));
     rt.appendChild(el('small', null,
-      c.freeUsed ? 'เดือนนี้แลกฟรีแล้ว · แลกได้อีกครั้งใน ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
+      c.locked ? 'ปลดล็อกแลกฟรีในอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ') · นับจากวันที่สมัคร'
+      : c.freeUsed ? 'เดือนนี้แลกฟรีแล้ว · แลกได้อีกครั้งใน ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
       : c.stamps >= GOAL ? 'พร้อมแลกแล้ว · สิทธิ์เดือนนี้เหลือ 1 ครั้ง (หมดรอบใน ' + c.daysLeft + ' วัน)'
       : 'สะสมให้ครบ ' + GOAL + ' ช่องเพื่อปลดล็อก · สิทธิ์แลกฟรีเดือนนี้ยังไม่ได้ใช้ (รอบใหม่ใน ' + c.daysLeft + ' วัน)'));
     reward.appendChild(rt);
@@ -610,7 +611,7 @@
       qr: showQr,
       qrNote: 'ให้ลูกค้าสแกนด้วยกล้องมือถือ เพื่อเปิดบัตรและบันทึกไว้ใช้ครั้งต่อไป'
     });
-    $('redeemBtn').disabled = c.stamps < GOAL || c.freeUsed;
+    $('redeemBtn').disabled = c.stamps < GOAL || c.freeUsed || c.locked;
     $('showQrBtn').textContent = showQr ? 'ซ่อน QR' : 'แสดง QR ของลูกค้า';
     $('custBox').classList.remove('hidden');
   }
