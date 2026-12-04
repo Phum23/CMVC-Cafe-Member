@@ -374,7 +374,8 @@
     const rt = el('div');
     rt.appendChild(el('b', null, 'แก้วที่ ' + (GOAL + 1) + ' ฟรี'));
     rt.appendChild(el('small', null,
-      c.locked ? 'ถึงวันแลกฟรีในอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ') · รอบแลกฟรีเริ่มทุกวันที่ ' + c.redeemDay + ' ของเดือน'
+      typeof c.daysLeft !== 'number' ? 'กำลังอัปเดตระบบ กรุณารีเฟรชหน้าอีกครั้งในอีกสักครู่'
+      : c.locked ? 'ถึงวันแลกฟรีในอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ') · รอบแลกฟรีเริ่มทุกวันที่ ' + c.redeemDay + ' ของเดือน'
       : c.freeUsed ? 'เดือนนี้แลกฟรีแล้ว · รอบถัดไปอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
       : c.stamps >= GOAL ? (c.openDaysLeft <= 1 ? 'ถึงวันแลกฟรีแล้ว · แลกได้ภายในวันนี้เท่านั้น (1 ครั้ง)' : 'ถึงวันแลกฟรีแล้ว · แลกได้อีก ' + c.openDaysLeft + ' วัน (1 ครั้ง)')
       : 'ถึงวันแลกฟรีแล้ว แต่แต้มยังไม่ครบ ' + GOAL + ' · รอรอบถัดไปอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ')'));
