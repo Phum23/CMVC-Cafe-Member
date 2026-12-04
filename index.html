@@ -347,13 +347,13 @@
     const bar = el('div', 'l-bar'); const fill = el('i');
     fill.style.width = (inCycle / GOAL * 100) + '%';
     bar.appendChild(fill); top.appendChild(bar);
-    top.appendChild(el('div', 'l-hint', c.stamps >= GOAL
-      ? 'ครบแล้ว! แจ้งพนักงานเพื่อรับเครื่องดื่มฟรี'
+        top.appendChild(el('div', 'l-hint', c.stamps >= GOAL
+      ? (c.freeUsed ? 'แต้มครบแล้ว · เก็บไว้แลกในรอบเดือนถัดไป' : 'ครบแล้ว! แจ้งพนักงานเพื่อรับเครื่องดื่มฟรี')
       : 'อีก ' + (GOAL - inCycle) + ' แก้ว รับฟรี 1 แก้ว'));
     wrap.appendChild(top);
 
     const freeCount = Math.floor(c.stamps / GOAL);
-    if (freeCount > 0) wrap.appendChild(el('div', 'l-ribbon', '🎉 คุณมีสิทธิ์รับเครื่องดื่มฟรี ' + freeCount + ' แก้ว'));
+    if (freeCount > 0 && !c.freeUsed) wrap.appendChild(el('div', 'l-ribbon', '🎉 คุณมีสิทธิ์รับเครื่องดื่มฟรี ' + freeCount + ' แก้ว'));
 
     // ช่องแสตมป์
     const grid = el('div', 'l-stamps');
@@ -368,11 +368,15 @@
     wrap.appendChild(grid);
 
     // ช่องรางวัล
-    const reward = el('div', 'l-reward' + (c.stamps >= GOAL ? ' on' : ''));
+    const ready = c.stamps >= GOAL && !c.freeUsed;
+    const reward = el('div', 'l-reward' + (ready ? ' on' : ''));
     reward.appendChild(el('div', 'ico', '🎁'));
     const rt = el('div');
     rt.appendChild(el('b', null, 'แก้วที่ ' + (GOAL + 1) + ' ฟรี'));
-    rt.appendChild(el('small', null, c.stamps >= GOAL ? 'พร้อมแลกแล้ว' : 'สะสมให้ครบ ' + GOAL + ' ช่องเพื่อปลดล็อก'));
+    rt.appendChild(el('small', null,
+      c.freeUsed ? 'เดือนนี้แลกฟรีแล้ว · แลกได้อีกครั้งใน ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
+      : c.stamps >= GOAL ? 'พร้อมแลกแล้ว · สิทธิ์เดือนนี้เหลือ 1 ครั้ง (หมดรอบใน ' + c.daysLeft + ' วัน)'
+      : 'สะสมให้ครบ ' + GOAL + ' ช่องเพื่อปลดล็อก · สิทธิ์แลกฟรีเดือนนี้ยังไม่ได้ใช้ (รอบใหม่ใน ' + c.daysLeft + ' วัน)'));
     reward.appendChild(rt);
     wrap.appendChild(reward);
 
@@ -551,7 +555,7 @@
       $('addN').value = '';
     };
 
-        $('redeemBtn').onclick = async () => {
+          $('redeemBtn').disabled = c.stamps < GOAL || c.freeUsed;
       const menu = $('redeemMenu').value.trim();
       if (!menu) { showMsg($('sMsg'), 'กรุณาระบุเมนูที่แลกฟรีก่อน', 'err'); $('redeemMenu').focus(); return; }
       if (!confirm('ยืนยันแลก "' + menu + '" ฟรี 1 แก้ว ให้คุณ ' + current.name + '?')) return;
