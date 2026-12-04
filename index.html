@@ -555,7 +555,7 @@
       $('addN').value = '';
     };
 
-          $('redeemBtn').disabled = c.stamps < GOAL || c.freeUsed;
+    $('redeemBtn').onclick = async () => {
       const menu = $('redeemMenu').value.trim();
       if (!menu) { showMsg($('sMsg'), 'กรุณาระบุเมนูที่แลกฟรีก่อน', 'err'); $('redeemMenu').focus(); return; }
       if (!confirm('ยืนยันแลก "' + menu + '" ฟรี 1 แก้ว ให้คุณ ' + current.name + '?')) return;
@@ -610,7 +610,7 @@
       qr: showQr,
       qrNote: 'ให้ลูกค้าสแกนด้วยกล้องมือถือ เพื่อเปิดบัตรและบันทึกไว้ใช้ครั้งต่อไป'
     });
-    $('redeemBtn').disabled = c.stamps < GOAL;
+    $('redeemBtn').disabled = c.stamps < GOAL || c.freeUsed;
     $('showQrBtn').textContent = showQr ? 'ซ่อน QR' : 'แสดง QR ของลูกค้า';
     $('custBox').classList.remove('hidden');
   }
