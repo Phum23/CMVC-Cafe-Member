@@ -619,8 +619,10 @@
 
   // ================= เริ่มทำงาน =================
   (async () => {
+    let BACKEND = '';
     try {
       const cfg = await call('config');
+      BACKEND = cfg.version || '';
       GOAL = cfg.goal;
       document.title = cfg.shopName + ' – สะสมแต้ม';
       $('shopName').textContent = cfg.shopName;
@@ -630,7 +632,10 @@
       showMsg($('globalMsg'), 'เชื่อมต่อระบบหลังบ้านไม่ได้ ตรวจสอบ API_URL ใน index.html และการ Deploy Apps Script (' + e.message + ')', 'err');
       return;
     }
-    if (PAGE === 'staff') initStaff();
+    if (PAGE === 'staff') {
+      initStaff();
+      $('subtitle').textContent = 'หน้าพนักงาน · หลังบ้าน ' + (BACKEND || 'เวอร์ชันเก่า (ยังไม่ได้ Deploy Code.gs ใหม่)');
+    }
     else if (PAGE === 'card') initCard(TOKEN);
     else initCustomer();
   })();
