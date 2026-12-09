@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#6b4226">
-  <title>บัตรสะสมแต้ม</title>
+  <title>CMVC Coffee – สะสมแต้ม</title>
   <link rel="icon" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -16,6 +16,8 @@
     // =====================================================
     //  วางลิงก์ Apps Script (ที่ลงท้ายด้วย /exec) ไว้ตรงนี้
     // =====================================================
+    //  ชื่อร้าน: แก้ตรงนี้แล้วอัปโหลดขึ้น GitHub ก็เปลี่ยนทันที (ไม่ต้อง Deploy Apps Script)
+    const SHOP_NAME = 'CMVC Coffee';
     const API_URL = 'https://script.google.com/macros/s/AKfycbwlmR_etXT7O7Y2ZnzytzwK_F_pL4j7sIY65L_JpNNQMDDjKRfdcxmC1IJ659LrzxLsGA/exec';
   </script>
 
@@ -186,7 +188,7 @@
 <div class="wrap">
   <header>
     <img class="logo-img" src="logo.png" alt="โลโก้ร้าน">
-    <h1 id="shopName">CMVC Cafe</h1>
+    <h1 id="shopName">CMVC Coffee</h1>
     <p id="subtitle">กำลังโหลด...</p>
   </header>
   <div id="globalMsg" class="msg"></div>
@@ -624,8 +626,9 @@
       const cfg = await call('config');
       BACKEND = cfg.version || '';
       GOAL = cfg.goal;
-      document.title = cfg.shopName + ' – สะสมแต้ม';
-      $('shopName').textContent = cfg.shopName;
+      const shop = SHOP_NAME || cfg.shopName;
+      document.title = shop + ' – สะสมแต้ม';
+      $('shopName').textContent = shop;
       $('subtitle').textContent = 'สะสมครบ ' + GOAL + ' แก้ว รับฟรี 1 แก้ว';
     } catch (e) {
       $('subtitle').textContent = '';
