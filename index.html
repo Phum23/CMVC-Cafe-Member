@@ -182,6 +182,28 @@
     }
     .shop-note h3 { margin: 0 0 6px; font-family: 'Prompt', sans-serif; font-size: 15px; font-weight: 600; color: var(--brown); }
     .shop-note p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); white-space: pre-line; }
+
+    /* ===== กล่องหมายเหตุท้ายบัตร ===== */
+    .note-card {
+      margin: 18px 0 4px; padding: 16px 18px 18px; border-radius: 20px; text-align: left;
+      background: rgba(255,255,255,.72); border: 1px solid #ecdcc9;
+      box-shadow: 0 8px 22px rgba(74,44,24,.08);
+    }
+    .note-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+      font-family: 'Prompt', sans-serif; font-weight: 600; font-size: 16px; color: var(--brown);
+    }
+    .note-ico {
+      width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--brown); color: #fff3e2; font: 700 14px/1 'Prompt', sans-serif; font-style: italic;
+    }
+    .note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .note-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.65; color: #6f5a49; }
+    .n-ico {
+      flex: 0 0 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+      background: var(--cream); font-size: 17px;
+    }
+    .note-list b { white-space: nowrap; color: var(--brown); font-weight: 700; background: linear-gradient(transparent 62%, rgba(232,176,92,.35) 0); }
   </style>
 </head>
 <body>
@@ -207,7 +229,14 @@
   <section id="cardView" class="hidden">
     <div id="pCard"><div class="card"><p class="status">กำลังโหลด...</p></div></div>
     <div id="pMsg" class="msg"></div>
-    <p class="small"> หมายเหตุ<br>แก้วฟรีที่สามารถแลกได้มีราคาไม่เกิน 40 บาท<br>สิทธิ์การแลกแก้วฟรีสามารถแลกได้ครั้งเดียวต่อเดือนและจะสามารถกลับมาใช้สิทธิ์อีกครั้งเมื่อเริ่มเดือนใหม่ </p>
+    <!-- ===== หมายเหตุท้ายบัตร: แก้ข้อความหรือเพิ่มข้อ (<li>) ได้ที่นี่ ===== -->
+    <div class="note-card">
+      <div class="note-head"><span class="note-ico">i</span><span>หมายเหตุ</span></div>
+      <ul class="note-list">
+        <li><span class="n-ico">☕</span><span>แก้วฟรีที่สามารถแลกได้มีราคา<b>ไม่เกิน 40 บาท</b></span></li>
+        <li><span class="n-ico">📅</span><span>สิทธิ์การแลกแก้วฟรีสามารถแลกได้<b>ครั้งเดียวต่อเดือน</b>และจะสามารถกลับมาใช้สิทธิ์อีกครั้งเมื่อเริ่มเดือนใหม่</span></li>
+      </ul>
+    </div>
     <button id="pSwitch" class="secondary">ไม่ใช่บัตรของฉัน / เปลี่ยนอีเมล</button>
   </section>
 
