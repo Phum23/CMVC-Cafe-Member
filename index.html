@@ -19,7 +19,7 @@
     // =====================================================
     //  ชื่อร้าน: แก้ตรงนี้แล้วอัปโหลดขึ้น GitHub ก็เปลี่ยนทันที (ไม่ต้อง Deploy Apps Script)
     const SHOP_NAME = 'CMVC Coffee';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyAhn2ey7osfRT5cNocFZ6tij8j3C6kwxHILicwycq4-za_1JOfxNUUTy3L2s_ObY6nWA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzdh1xhf--V50v8Wm2Ot5uM8IQPY5IT4rctnR1tfMB4_uL8xa2oAW3FNxloNc7cNegJYg/exec';
   </script>
 
   <style>
@@ -233,6 +233,13 @@
       <button id="sBtn">สมัครและรับบัตร</button>
       <div id="sMsg" class="msg"></div>
     </div>
+
+    <div class="card">
+      <label for="cPhone">อีเมล</label>
+      <input id="cPhone" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+      <button id="cBtn">ดูบัตรสะสมแต้ม</button>
+      <div id="cMsg" class="msg"></div>
+    </div>
   </section>
 
   <!-- ================= บัตรส่วนตัว ================= -->
@@ -445,6 +452,25 @@
     const saved = loadToken();
     if (saved) { initCard(saved); return; }
     $('customerView').classList.remove('hidden');
+    const go = async () => {
+      const btn = $('cBtn');
+      showMsg($('cMsg'));
+      busy(btn, true, 'กำลังตรวจสอบ...');
+      try {
+        const c = await call('checkCard', $('cPhone').value);
+        if (!c) {
+          showMsg($('cMsg'), 'ไม่พบอีเมลนี้ในระบบ สมัครสมาชิกได้ที่ฟอร์มด้านล่าง', 'err');
+          $('sEmail').value = $('cPhone').value;
+        } else {
+          saveToken(c.token);
+          $('customerView').classList.add('hidden');
+          initCard(c.token);
+        }
+      } catch (e) { showMsg($('cMsg'), e.message, 'err'); }
+      busy(btn, false);
+    };
+    $('cBtn').onclick = go;
+    $('cPhone').onkeydown = e => { if (e.key === 'Enter') go(); };
     $('sBtn').onclick = async () => {
       const btn = $('sBtn');
       showMsg($('sMsg'));
