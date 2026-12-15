@@ -223,6 +223,22 @@
       <button id="cBtn">ดูบัตรสะสมแต้ม</button>
       <div id="cMsg" class="msg"></div>
     </div>
+
+    <!-- ===== สมัครสมาชิกใหม่ (ลูกค้าสมัครเอง) ===== -->
+    <div class="card" id="signupCard">
+      <h2>ยังไม่มีบัตร? สมัครสมาชิกฟรี</h2>
+      <label for="sName">ชื่อ</label>
+      <input id="sName" type="text" maxlength="40" autocomplete="name" placeholder="ชื่อเล่นหรือชื่อจริง">
+      <label for="sEmail">อีเมล</label>
+      <input id="sEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+      <input id="sHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="check" style="font-weight:400;font-size:14px;align-items:flex-start">
+        <input type="checkbox" id="sConsent" checked>
+        <span>ยินยอมให้ร้านเก็บชื่อและอีเมลของฉัน เพื่อใช้สะสมแต้มเท่านั้น</span>
+      </label>
+      <button id="sBtn">สมัครและรับบัตร</button>
+      <div id="sMsg" class="msg"></div>
+    </div>
   </section>
 
   <!-- ================= บัตรส่วนตัว ================= -->
@@ -444,7 +460,8 @@
       try {
         const c = await call('checkCard', $('cPhone').value);
         if (!c) {
-          showMsg($('cMsg'), 'ไม่พบอีเมลนี้ในระบบ สมัครสมาชิกได้ที่เคาน์เตอร์', 'err');
+          showMsg($('cMsg'), 'ไม่พบอีเมลนี้ในระบบ สมัครสมาชิกได้ที่ฟอร์มด้านล่าง', 'err');
+          $('sEmail').value = $('cPhone').value;
         } else {
           saveToken(c.token);
           $('customerView').classList.add('hidden');
@@ -454,6 +471,18 @@
       busy(btn, false);
     };
     $('cBtn').onclick = go;
+    $('sBtn').onclick = async () => {
+      const btn = $('sBtn');
+      showMsg($('sMsg'));
+      busy(btn, true, 'กำลังสมัคร...');
+      try {
+        const c = await call('registerSelf', $('sEmail').value, $('sName').value, $('sConsent').checked, $('sHp').value);
+        saveToken(c.token);
+        $('customerView').classList.add('hidden');
+        initCard(c.token);
+      } catch (e) { showMsg($('sMsg'), e.message, 'err'); }
+      busy(btn, false);
+    };
     $('cPhone').onkeydown = e => { if (e.key === 'Enter') go(); };
   }
 
