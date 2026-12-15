@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>window.Html5Qrcode || document.write('<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"><\/script>')</script>
 
   <script>
     // =====================================================
@@ -18,7 +19,7 @@
     // =====================================================
     //  ชื่อร้าน: แก้ตรงนี้แล้วอัปโหลดขึ้น GitHub ก็เปลี่ยนทันที (ไม่ต้อง Deploy Apps Script)
     const SHOP_NAME = 'CMVC Coffee';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxI6Gl49DZex0urpaSGOORhV7oSc_VPEtclGtvc9KY-gTzxgVtvH7zOyV5CExC05KbDqQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwlmR_etXT7O7Y2ZnzytzwK_F_pL4j7sIY65L_JpNNQMDDjKRfdcxmC1IJ659LrzxLsGA/exec';
   </script>
 
   <style>
@@ -217,13 +218,6 @@
 
   <!-- ================= หน้าลูกค้า: เช็กด้วยอีเมล ================= -->
   <section id="customerView" class="hidden">
-    <div class="card">
-      <label for="cPhone">อีเมล</label>
-      <input id="cPhone" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-      <button id="cBtn">ดูบัตรสะสมแต้ม</button>
-      <div id="cMsg" class="msg"></div>
-    </div>
-
     <!-- ===== สมัครสมาชิกใหม่ (ลูกค้าสมัครเอง) ===== -->
     <div class="card" id="signupCard">
       <h2>ยังไม่มีบัตร? สมัครสมาชิกฟรี</h2>
@@ -273,8 +267,6 @@
           <span>จำนวนแก้วต่อการสแกน</span>
           <select id="autoN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
         </div>
-        <div id="reader"></div>
-        <button id="camBtn">📷 เปิดกล้องสแกน</button>
         <label class="btn secondary" style="font-weight:600">🖼️ สแกนจากรูปถ่าย
           <input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
         </label>
@@ -453,24 +445,6 @@
     const saved = loadToken();
     if (saved) { initCard(saved); return; }
     $('customerView').classList.remove('hidden');
-    const go = async () => {
-      const btn = $('cBtn');
-      showMsg($('cMsg'));
-      busy(btn, true, 'กำลังตรวจสอบ...');
-      try {
-        const c = await call('checkCard', $('cPhone').value);
-        if (!c) {
-          showMsg($('cMsg'), 'ไม่พบอีเมลนี้ในระบบ สมัครสมาชิกได้ที่ฟอร์มด้านล่าง', 'err');
-          $('sEmail').value = $('cPhone').value;
-        } else {
-          saveToken(c.token);
-          $('customerView').classList.add('hidden');
-          initCard(c.token);
-        }
-      } catch (e) { showMsg($('cMsg'), e.message, 'err'); }
-      busy(btn, false);
-    };
-    $('cBtn').onclick = go;
     $('sBtn').onclick = async () => {
       const btn = $('sBtn');
       showMsg($('sMsg'));
@@ -483,7 +457,6 @@
       } catch (e) { showMsg($('sMsg'), e.message, 'err'); }
       busy(btn, false);
     };
-    $('cPhone').onkeydown = e => { if (e.key === 'Enter') go(); };
   }
 
   // ================= บัตรส่วนตัว =================
@@ -514,7 +487,7 @@
   let PIN = '';
   let current = null;
   let showQr = false;
-  let scanner = null, camOn = false, scanning = false, lastScan = { text: '', at: 0 };
+  let scanning = false, lastScan = { text: '', at: 0 };
 
   function initStaff() {
     $('staffView').classList.remove('hidden');
@@ -535,19 +508,6 @@
     };
     $('loginBtn').onclick = login;
     $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
-
-    $('camBtn').onclick = async () => {
-      const btn = $('camBtn');
-      if (typeof Html5Qrcode === 'undefined') { showMsg($('scanMsg'), 'โหลดตัวสแกนไม่สำเร็จ ลองรีเฟรชหน้า', 'err'); return; }
-      if (!scanner) scanner = new Html5Qrcode('reader');
-      if (camOn) { await scanner.stop(); scanner.clear(); camOn = false; btn.textContent = '📷 เปิดกล้องสแกน'; return; }
-      try {
-        await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } }, onScan, () => {});
-        camOn = true; btn.textContent = '⏹ ปิดกล้อง';
-      } catch (e) {
-        showMsg($('scanMsg'), 'เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้องในเบราว์เซอร์ หรือใช้ "สแกนจากรูปถ่าย" (' + e + ')', 'err');
-      }
-    };
 
     $('fileScan').onchange = async (e) => {
       const file = e.target.files[0];
