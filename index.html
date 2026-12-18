@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>window.Html5Qrcode || document.write('<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"><\/script>')</script>
 
@@ -274,6 +275,7 @@
           <span>จำนวนแก้วต่อการสแกน</span>
           <select id="autoN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
         </div>
+        <button id="camBtn">📷 เปิดกล้องสแกน QR</button>
         <label class="btn secondary" style="font-weight:600">🖼️ สแกนจากรูปถ่าย
           <input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
         </label>
@@ -535,6 +537,72 @@
     $('loginBtn').onclick = login;
     $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
 
+    // ----- กล้องสแกน QR แบบสด (ใช้ BarcodeDetector ถ้ามี ไม่งั้นใช้ jsQR) -----
+    let camStream = null, camTimer = null, detector = null;
+    const camStatus = (t, err) => { const e = $('camStatus'); e.textContent = t; e.style.color = err ? '#ffb4a8' : '#fff'; };
+    const closeCam = () => {
+      if (camTimer) { clearInterval(camTimer); camTimer = null; }
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      const v = $('camVideo'); try { v.pause(); } catch (e) {} v.srcObject = null;
+      $('camOverlay').style.display = 'none';
+    };
+    $('camClose').onclick = closeCam;
+    const camFail = (e) => {
+      const n = String(e && (e.name || e));
+      let why = 'เปิดกล้องไม่ได้';
+      if (/NotAllowed|Permission|Security/i.test(n)) why = 'ยังไม่ได้อนุญาตให้ใช้กล้อง กดไอคอน 🔒 ข้างช่องที่อยู่เว็บ ตั้งค่ากล้องเป็น "อนุญาต" แล้วรีเฟรชหน้า';
+      else if (/NotFound|Overconstrained|Devices/i.test(n)) why = 'ไม่พบกล้องในอุปกรณ์นี้';
+      else if (/NotReadable|TrackStart|AbortError/i.test(n)) why = 'กล้องถูกใช้งานโดยแอปอื่นอยู่ ปิดแอปอื่นแล้วลองใหม่';
+      camStatus(why + ' (' + n + ') — ปิดแล้วใช้ปุ่ม "สแกนจากรูปถ่าย" แทนได้', true);
+    };
+    $('camBtn').onclick = async () => {
+      showMsg($('scanMsg'));
+      $('camOverlay').style.display = 'flex';
+      camStatus('กำลังเปิดกล้อง... ถ้ามีหน้าต่างขออนุญาต ให้กด "อนุญาต"');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camStatus('เบราว์เซอร์นี้ไม่รองรับกล้อง หรือหน้านี้ไม่ได้เปิดผ่าน https — ใช้ "สแกนจากรูปถ่าย" แทน', true); return;
+      }
+      detector = null;
+      try { if ('BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+      if (!detector && typeof jsQR === 'undefined') {
+        camStatus('โหลดตัวอ่าน QR ไม่สำเร็จ (อินเทอร์เน็ตอาจถูกบล็อก) — ปิดแล้วใช้ "สแกนจากรูปถ่าย" แทน', true); return;
+      }
+      try {
+        try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+        catch (e1) {
+          if (/NotAllowed|Permission|Security/i.test(String(e1 && e1.name))) throw e1;
+          camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        const v = $('camVideo');
+        v.srcObject = camStream;
+        await v.play();
+        camStatus('เล็งกล้องไปที่ QR ของลูกค้า ให้อยู่ในกรอบ');
+        const cv = $('camCanvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+        let busyFrame = false;
+        camTimer = setInterval(async () => {
+          if (busyFrame || !v.videoWidth) return;
+          busyFrame = true;
+          try {
+            let text = '';
+            if (detector) {
+              const r = await detector.detect(v);
+              if (r && r.length) text = r[0].rawValue;
+            } else {
+              const sc = Math.min(1, 640 / v.videoWidth);
+              cv.width = Math.round(v.videoWidth * sc); cv.height = Math.round(v.videoHeight * sc);
+              cx.drawImage(v, 0, 0, cv.width, cv.height);
+              const img = cx.getImageData(0, 0, cv.width, cv.height);
+              const q = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+              if (q) text = q.data;
+            }
+            if (text) { closeCam(); onScan(text); }
+          } catch (e) {}
+          busyFrame = false;
+        }, 150);
+      } catch (e) { closeCam2(e); }
+    };
+    function closeCam2(e) { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } camFail(e); }
+
     $('fileScan').onchange = async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
@@ -687,5 +755,16 @@
     else initCustomer();
   })();
 </script>
+<!-- หน้ากล้องสแกน (เต็มจอ) -->
+<div id="camOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#1d1209;color:#fff;flex-direction:column;align-items:center;padding:16px;overflow:auto">
+  <div style="font:600 18px 'Prompt',sans-serif;margin:8px 0">📷 สแกน QR ลูกค้า</div>
+  <div id="camStatus" style="font-size:15px;margin:6px 0 12px;text-align:center;max-width:420px">กำลังเปิดกล้อง...</div>
+  <div style="position:relative;width:100%;max-width:420px;border-radius:14px;overflow:hidden;background:#000">
+    <video id="camVideo" playsinline muted autoplay style="display:block;width:100%;min-height:200px;object-fit:cover"></video>
+    <div style="position:absolute;inset:18% 18%;border:3px solid rgba(242,195,122,.9);border-radius:16px;pointer-events:none"></div>
+  </div>
+  <canvas id="camCanvas" style="display:none"></canvas>
+  <button id="camClose" style="margin-top:16px;max-width:420px;width:100%;background:#fff;color:#3a2314">⏹ ปิดกล้อง</button>
+</div>
 </body>
 </html>
