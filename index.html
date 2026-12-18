@@ -274,7 +274,6 @@
           <span>จำนวนแก้วต่อการสแกน</span>
           <select id="autoN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
         </div>
-        <div id="reader"></div>
         <button id="camBtn">📷 เปิดกล้องสแกน</button>
         <label class="btn secondary" style="font-weight:600">🖼️ สแกนจากรูปถ่าย
           <input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
@@ -537,28 +536,29 @@
     $('loginBtn').onclick = login;
     $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
 
+    const camStatus = (t, err) => { const e = $('camStatus'); e.textContent = t; e.style.color = err ? '#ffb4a8' : '#fff'; };
+    const closeCam = async () => {
+      if (scanner) { try { await scanner.stop(); } catch (e) {} try { scanner.clear(); } catch (e) {} }
+      camOn = false; $('camOverlay').style.display = 'none';
+    };
+    $('camClose').onclick = closeCam;
     $('camBtn').onclick = async () => {
-      const btn = $('camBtn');
       showMsg($('scanMsg'));
-      if (typeof Html5Qrcode === 'undefined') { showMsg($('scanMsg'), 'โหลดตัวสแกนไม่สำเร็จ (อินเทอร์เน็ตอาจช้า) ลองรีเฟรชหน้า หรือใช้ "สแกนจากรูปถ่าย" แทน', 'err'); return; }
-      if (camOn) {
-        try { await scanner.stop(); scanner.clear(); } catch (e) {}
-        camOn = false; btn.textContent = '📷 เปิดกล้องสแกน'; return;
-      }
+      const ov = $('camOverlay');
+      ov.style.display = 'flex';
+      camStatus('กำลังเปิดกล้อง... ถ้ามีหน้าต่างขออนุญาต ให้กด "อนุญาต"');
+      if (typeof Html5Qrcode === 'undefined') { camStatus('โหลดตัวสแกนไม่สำเร็จ (อินเทอร์เน็ตอาจช้าหรือถูกบล็อก) ปิดแล้วใช้ "สแกนจากรูปถ่าย" แทน', true); return; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showMsg($('scanMsg'), 'เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาเปิดหน้านี้ใน Chrome หรือ Safari (ต้องเป็น https) หรือใช้ "สแกนจากรูปถ่าย"', 'err'); return;
+        camStatus('เบราว์เซอร์นี้ไม่รองรับกล้อง หรือหน้านี้ไม่ได้เปิดผ่าน https — ใช้ "สแกนจากรูปถ่าย" แทน', true); return;
       }
-      if (/Line\//i.test(navigator.userAgent)) {
-        showMsg($('scanMsg'), 'ถ้ากล้องไม่เปิด: เบราว์เซอร์ใน LINE มักบล็อกกล้อง ให้กดเมนู ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome/Safari) ก่อน', 'info');
-      }
-      btn.disabled = true;
+      if (/Line\//i.test(navigator.userAgent)) camStatus('เบราว์เซอร์ใน LINE มักบล็อกกล้อง ถ้าไม่ขึ้นให้เปิดหน้านี้ใน Chrome/Safari', false);
       try {
-        try { if (scanner) scanner.clear(); } catch (e) {}
+        if (scanner) { try { await scanner.stop(); } catch (e) {} try { scanner.clear(); } catch (e) {} }
         scanner = new Html5Qrcode('reader');
         const cfg = { fps: 10, qrbox: { width: 220, height: 220 } };
         let lastErr = null, started = false;
         for (const c of [{ facingMode: 'environment' }, { facingMode: 'user' }]) {
-          try { await scanner.start(c, cfg, onScan, () => {}); started = true; break; }
+          try { await scanner.start(c, cfg, onScanCam, () => {}); started = true; break; }
           catch (e) { lastErr = e; if (/NotAllowed|Permission/i.test(String(e && (e.name || e)))) break; }
         }
         if (!started) {
@@ -566,24 +566,23 @@
             const cams = await Html5Qrcode.getCameras();
             if (cams && cams.length) {
               const back = cams.find(x => /back|rear|environment|หลัง/i.test(x.label)) || cams[cams.length - 1];
-              await scanner.start(back.id, cfg, onScan, () => {}); started = true;
+              await scanner.start(back.id, cfg, onScanCam, () => {}); started = true;
             }
           } catch (e) { lastErr = lastErr || e; }
         }
         if (!started) throw lastErr || new Error('ไม่พบกล้อง');
-        camOn = true; btn.textContent = '⏹ ปิดกล้อง';
-        showMsg($('scanMsg'));
+        camOn = true;
+        camStatus('เล็งกล้องไปที่ QR ของลูกค้า');
       } catch (e) {
         const n = String(e && (e.name || e));
         let why = 'เปิดกล้องไม่ได้';
-        if (/NotAllowed|Permission/i.test(n)) why = 'ยังไม่ได้อนุญาตให้ใช้กล้อง กดไอคอน 🔒 ข้างช่องที่อยู่เว็บ แล้วตั้งค่ากล้องเป็น "อนุญาต" จากนั้นรีเฟรชหน้า';
+        if (/NotAllowed|Permission/i.test(n)) why = 'ยังไม่ได้อนุญาตให้ใช้กล้อง กดไอคอน 🔒 ข้างช่องที่อยู่เว็บ ตั้งค่ากล้องเป็น "อนุญาต" แล้วรีเฟรชหน้า';
         else if (/NotFound|Devices/i.test(n)) why = 'ไม่พบกล้องในอุปกรณ์นี้';
-        else if (/NotReadable|TrackStart|Could not start/i.test(n)) why = 'กล้องถูกใช้งานโดยแอปอื่นอยู่ ปิดแอปอื่นที่ใช้กล้องแล้วลองใหม่';
-        showMsg($('scanMsg'), why + ' — หรือใช้ปุ่ม "สแกนจากรูปถ่าย" แทนได้ (' + n + ')', 'err');
-        try { scanner.clear(); } catch (x) {}
+        else if (/NotReadable|TrackStart|Could not start/i.test(n)) why = 'กล้องถูกใช้งานโดยแอปอื่นอยู่ ปิดแอปอื่นแล้วลองใหม่';
+        camStatus(why + ' (' + n + ')', true);
       }
-      btn.disabled = false;
     };
+    function onScanCam(text) { closeCam(); onScan(text); }
 
     $('fileScan').onchange = async (e) => {
       const file = e.target.files[0];
@@ -737,5 +736,12 @@
     else initCustomer();
   })();
 </script>
+<!-- หน้ากล้องสแกน (เต็มจอ) -->
+<div id="camOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#1d1209;color:#fff;flex-direction:column;align-items:center;padding:16px;overflow:auto">
+  <div style="font:600 18px 'Prompt',sans-serif;margin:8px 0">📷 สแกน QR ลูกค้า</div>
+  <div id="camStatus" style="font-size:15px;margin:6px 0 12px;text-align:center;max-width:420px">กำลังเปิดกล้อง...</div>
+  <div id="reader" style="width:100%;max-width:420px;border-radius:14px;overflow:hidden;background:#000;min-height:80px"></div>
+  <button id="camClose" style="margin-top:16px;max-width:420px;width:100%;background:#fff;color:#3a2314">⏹ ปิดกล้อง</button>
+</div>
 </body>
 </html>
