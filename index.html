@@ -19,7 +19,7 @@
     // =====================================================
     //  ชื่อร้าน: แก้ตรงนี้แล้วอัปโหลดขึ้น GitHub ก็เปลี่ยนทันที (ไม่ต้อง Deploy Apps Script)
     const SHOP_NAME = 'CMVC Coffee';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwlmR_etXT7O7Y2ZnzytzwK_F_pL4j7sIY65L_JpNNQMDDjKRfdcxmC1IJ659LrzxLsGA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzdh1xhf--V50v8Wm2Ot5uM8IQPY5IT4rctnR1tfMB4_uL8xa2oAW3FNxloNc7cNegJYg/exec';
   </script>
 
   <style>
@@ -274,7 +274,7 @@
           <span>จำนวนแก้วต่อการสแกน</span>
           <select id="autoN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
         </div>
-        <label class="btn secondary" style="font-weight:600">📷 เปิดกล้องถ่ายสแกน QR
+        <label class="btn secondary" style="font-weight:600">🖼️ สแกนจากรูปถ่าย
           <input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
         </label>
         <input id="scanInput" placeholder="เครื่องสแกนบาร์โค้ด / พิมพ์รหัส แล้วกด Enter" style="margin-top:12px">
@@ -538,13 +538,11 @@
     $('fileScan').onchange = async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
-      if (!file) return;
-      if (typeof Html5Qrcode === 'undefined') { showMsg($('scanMsg'), 'โหลดตัวสแกนไม่สำเร็จ ลองรีเฟรชหน้า', 'err'); return; }
-      showMsg($('scanMsg'), 'กำลังอ่าน QR...', 'info');
+      if (!file || typeof Html5Qrcode === 'undefined') return;
       try {
         const text = await new Html5Qrcode('reader-file').scanFile(file, false);
         processScan(text);
-      } catch (err) { showMsg($('scanMsg'), 'อ่าน QR จากรูปไม่ได้ ลองถ่ายใหม่ให้ QR อยู่กลางภาพ ชัด และใกล้ขึ้น', 'err'); }
+      } catch (err) { showMsg($('scanMsg'), 'อ่าน QR จากรูปไม่ได้ ลองถ่ายใหม่ให้ชัดและใกล้ขึ้น', 'err'); }
     };
 
     $('scanInput').onkeydown = e => {
