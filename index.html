@@ -21,7 +21,7 @@
     // =====================================================
     //  ชื่อร้าน: แก้ตรงนี้แล้วอัปโหลดขึ้น GitHub ก็เปลี่ยนทันที (ไม่ต้อง Deploy Apps Script)
     const SHOP_NAME = 'CMVC Coffee';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxsmW-odf6kMkg0CyztmnkBqAndFryr4WnNSl0cUMAMG_FC6eJrxCu6CKNnYHhKWmX7tg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzdh1xhf--V50v8Wm2Ot5uM8IQPY5IT4rctnR1tfMB4_uL8xa2oAW3FNxloNc7cNegJYg/exec';
   </script>
 
   <style>
@@ -253,7 +253,7 @@
       <div class="note-head"><span class="note-ico">i</span><span>หมายเหตุ</span></div>
       <ul class="note-list">
         <li><span class="n-ico">☕</span><span>แก้วฟรีที่สามารถแลกได้มีราคา<b>ไม่เกิน 40 บาท</b></span></li>
-        <li><span class="n-ico">📅</span><span>สิทธิ์การแลกแก้วฟรีสามารถแลกได้<b>ครั้งเดียวต่อเดือน</b>และจะสามารถกลับมาใช้สิทธิ์อีกครั้งเมื่อเริ่มเดือนใหม่<b>โดยมีเวลาให้ใช้สิทธิภายใน 5 วัน</b></span></li>
+        <li><span class="n-ico">📅</span><span>สิทธิ์การแลกแก้วฟรีสามารถแลกได้<b>ครั้งเดียวต่อเดือน</b>และจะกลับมาแลกได้อีกครั้งเมื่อ<b>ครบ 1 เดือนนับจากวันที่แลก</b></span></li>
       </ul>
     </div>
     <button id="pSwitch" class="secondary">ไม่ใช่บัตรของฉัน / เปลี่ยนอีเมล</button>
@@ -424,10 +424,9 @@
     rt.appendChild(el('b', null, 'แก้วที่ ' + (GOAL + 1) + ' ฟรี'));
     rt.appendChild(el('small', null,
       typeof c.daysLeft !== 'number' ? 'กำลังอัปเดตระบบ กรุณารีเฟรชหน้าอีกครั้งในอีกสักครู่'
-      : c.locked ? 'ถึงวันแลกฟรีในอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ') · รอบแลกฟรีเริ่มทุกวันที่ ' + c.redeemDay + ' ของเดือน'
-      : c.freeUsed ? 'เดือนนี้แลกฟรีแล้ว · รอบถัดไปอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
-      : c.stamps >= GOAL ? (c.openDaysLeft <= 1 ? 'ถึงวันแลกฟรีแล้ว · แลกได้ภายในวันนี้เท่านั้น (1 ครั้ง)' : 'ถึงวันแลกฟรีแล้ว · แลกได้อีก ' + c.openDaysLeft + ' วัน (1 ครั้ง)')
-      : 'ถึงวันแลกฟรีแล้ว แต่แต้มยังไม่ครบ ' + GOAL + ' · รอรอบถัดไปอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ')'));
+      : c.locked ? 'แลกฟรีไปแล้ว · แลกได้อีกครั้งในอีก ' + c.daysLeft + ' วัน (' + c.nextDate + ')'
+      : c.stamps >= GOAL ? 'ถึงเวลาแลกแล้ว · แจ้งพนักงานแลกได้เลย (สิทธิ์ไม่หมดอายุ)'
+      : 'สะสมให้ครบ ' + GOAL + ' แก้ว แล้วแลกฟรีได้ทันที' + (c.nextDate ? ' (ครบกำหนดรอแล้ว)' : '')));
     reward.appendChild(rt);
     wrap.appendChild(reward);
 
